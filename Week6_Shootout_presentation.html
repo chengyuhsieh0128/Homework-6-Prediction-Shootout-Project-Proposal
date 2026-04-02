@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Week 6 Shootout Presentation</title>
+  <style>
+    :root {
+      --bg: #f4efe7;
+      --paper: #fffaf4;
+      --ink: #1f2421;
+      --muted: #5b645e;
+      --accent: #c55a11;
+      --accent-2: #2f5d62;
+      --line: #d8cfc3;
+      --shadow: 0 20px 60px rgba(43, 34, 18, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background:
+        radial-gradient(circle at top left, rgba(197, 90, 17, 0.12), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(47, 93, 98, 0.12), transparent 28%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      overflow: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      width: 36vw;
+      height: 36vw;
+      border-radius: 50%;
+      filter: blur(50px);
+      pointer-events: none;
+      opacity: 0.22;
+      z-index: 0;
+    }
+
+    body::before {
+      top: -12vw;
+      left: -8vw;
+      background: #f3b46f;
+    }
+
+    body::after {
+      right: -10vw;
+      bottom: -12vw;
+      background: #8db3b8;
+    }
+
+    .deck {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 36px 40px 84px;
+      overflow: auto;
+    }
+
+    .slide.active {
+      display: block;
+      animation: fade-in 280ms ease;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .frame {
+      width: min(1280px, 100%);
+      min-height: calc(100% - 10px);
+      margin: 0 auto;
+      background: rgba(255, 250, 244, 0.86);
+      border: 1px solid rgba(216, 207, 195, 0.9);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 34px 38px;
+      backdrop-filter: blur(10px);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(197, 90, 17, 0.12);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: clamp(36px, 4vw, 54px);
+      line-height: 1.06;
+      margin: 18px 0 14px;
+      letter-spacing: -0.03em;
+    }
+
+    h2 {
+      font-size: clamp(28px, 2.8vw, 38px);
+      margin: 18px 0 14px;
+      letter-spacing: -0.03em;
+    }
+
+    h3 {
+      font-size: 20px;
+      margin: 0 0 12px;
+      color: var(--accent-2);
+    }
+
+    p, li, td, th {
+      font-size: 18px;
+      line-height: 1.62;
+    }
+
+    .lede {
+      font-size: 21px;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 980px;
+    }
+
+    .two-col,
+    .three-col {
+      display: grid;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .two-col {
+      grid-template-columns: 1.08fr 0.92fr;
+    }
+
+    .three-col {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px 22px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .stat {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(249, 240, 229, 0.95));
+      border: 1px solid var(--line);
+    }
+
+    .stat .label {
+      display: block;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .stat .value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .stat .sub {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .figure-wrap {
+      background: #fcfaf7;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 14px;
+    }
+
+    .figure-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      background: #ece6df;
+    }
+
+    .caption {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .pill {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(47, 93, 98, 0.1);
+      color: var(--accent-2);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.74);
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 14px 16px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: rgba(47, 93, 98, 0.08);
+      color: var(--accent-2);
+      font-weight: 800;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .quote {
+      padding: 18px 20px;
+      border-left: 4px solid var(--accent);
+      background: rgba(197, 90, 17, 0.08);
+      border-radius: 16px;
+      font-size: 18px;
+      line-height: 1.65;
+      color: #53321e;
+    }
+
+    .nav {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(31, 36, 33, 0.82);
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.2);
+      z-index: 10;
+    }
+
+    .nav button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .nav button:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .nav .meta {
+      min-width: 150px;
+      text-align: center;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .links a {
+      color: var(--accent-2);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .links a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 980px) {
+      .slide {
+        padding: 16px 16px 92px;
+      }
+
+      .frame {
+        padding: 24px 20px;
+      }
+
+      .two-col,
+      .three-col,
+      .compare-grid,
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+
+      p, li, td, th {
+        font-size: 16px;
+      }
+
+      .lede {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck">
+    <section class="slide active" data-title="封面">
+      <div class="frame">
+        <span class="eyebrow">Week 6 Assignment</span>
+        <h1>空間預測對決<br>雙事件降雨內插比較簡報</h1>
+        <p class="lede">
+          以花蓮縣與宜蘭縣雨量站資料為基礎，比較兩個降雨事件在
+          variogram、四種內插方法、Kriging 與 Random Forest 差異，
+          並用 Sigma Map 檢視空間不確定性。
+        </p>
+        <div class="pill-row">
+          <span class="pill">事件 1：2024-07-25 14:00</span>
+          <span class="pill">事件 2：2024-07-08 17:10</span>
+          <span class="pill">CRS：EPSG:3826</span>
+          <span class="pill">Grid：1000 m</span>
+        </div>
+        <div class="two-col" style="margin-top: 30px;">
+          <div class="card">
+            <h3>研究問題</h3>
+            <p>同一套空間分析工具是否能適用於不同型態的降雨事件？當降雨場較平滑或較局部化時，Kriging 與 Random Forest 的表現會出現什麼差異？</p>
+          </div>
+          <div class="card">
+            <h3>方法清單</h3>
+            <p>Nearest Neighbor、IDW、Ordinary Kriging、Random Forest，並比較 spherical 與 exponential variogram。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="資料摘要">
+      <div class="frame">
+        <span class="eyebrow">Data Summary</span>
+        <h2>事件選擇與資料條件</h2>
+        <div class="compare-grid">
+          <div class="card">
+            <h3>事件 1</h3>
+            <p><strong>時間：</strong>2024-07-25 14:00</p>
+            <p><strong>檔案：</strong><code>rain_20240725.csv</code></p>
+            <p><strong>有效測站數：</strong>117 站</p>
+            <p><strong>Past1hr Top 5：</strong>9.5、7.5、5.5、5.5、5.0 mm</p>
+            <p><strong>事件特性：</strong>測站多、空間場較連續，適合檢查 Kriging 在高覆蓋情境下的穩定度。</p>
+          </div>
+          <div class="card">
+            <h3>事件 2</h3>
+            <p><strong>時間：</strong>2024-07-08 17:10</p>
+            <p><strong>檔案：</strong><code>rain_20240708.csv</code></p>
+            <p><strong>有效測站數：</strong>42 站</p>
+            <p><strong>Past1hr Top 5：</strong>26.0、24.0、20.0、15.0、15.0 mm</p>
+            <p><strong>事件特性：</strong>雨量強度對比較大、空間異質性高，更適合檢查模型在不穩定場上的差異。</p>
+          </div>
+        </div>
+        <div class="quote" style="margin-top: 22px;">
+          兩個事件的主要差異不只在雨量大小，也在測站密度與空間變異。這正是 variogram 與 Sigma Map 需要比較的原因。
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Variogram 1">
+      <div class="frame">
+        <span class="eyebrow">Variogram</span>
+        <h2>事件 1：Variogram 比較與解讀</h2>
+        <div class="two-col">
+          <div class="figure-wrap">
+            <img src="outputs/figures/event_1_variogram_comparison.png" alt="Event 1 variogram comparison">
+            <div class="caption">圖：事件 1 的 experimental variogram 與 spherical / exponential 擬合比較。</div>
+          </div>
+          <div>
+            <div class="stat-grid">
+              <div class="stat">
+                <span class="label">最佳模型</span>
+                <span class="value">Spherical</span>
+                <span class="sub">RMSE = 0.311</span>
+              </div>
+              <div class="stat">
+                <span class="label">對照模型</span>
+                <span class="value">Exponential</span>
+                <span class="sub">RMSE = 0.360</span>
+              </div>
+              <div class="stat">
+                <span class="label">Sill</span>
+                <span class="value">2.586</span>
+                <span class="sub">整體變異較低</span>
+              </div>
+              <div class="stat">
+                <span class="label">Range</span>
+                <span class="value">54.9 km</span>
+                <span class="sub">中尺度空間相關</span>
+              </div>
+            </div>
+            <div class="card" style="margin-top: 18px;">
+              <h3>重點判讀</h3>
+              <p>事件 1 的 nugget 僅 0.165，代表短距離噪音很小，降雨場相對平滑。Spherical 曲線的 RMSE 較低，表示它更能描述此事件的空間連續性。</p>
+            </div>
+            <div class="card" style="margin-top: 18px;">
+              <h3>一句話結論</h3>
+              <p>這是一個「測站多、變異低、可預測性高」的事件，Kriging 在這種情境下有明顯優勢。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Variogram 2">
+      <div class="frame">
+        <span class="eyebrow">Variogram</span>
+        <h2>事件 2：Variogram 比較與解讀</h2>
+        <div class="two-col">
+          <div class="figure-wrap">
+            <img src="outputs/figures/event_2_variogram_comparison.png" alt="Event 2 variogram comparison">
+            <div class="caption">圖：事件 2 的 experimental variogram 與 spherical / exponential 擬合比較。</div>
+          </div>
+          <div>
+            <div class="stat-grid">
+              <div class="stat">
+                <span class="label">最佳模型</span>
+                <span class="value">Spherical</span>
+                <span class="sub">RMSE = 22.516</span>
+              </div>
+              <div class="stat">
+                <span class="label">對照模型</span>
+                <span class="value">Exponential</span>
+                <span class="sub">RMSE = 24.189</span>
+              </div>
+              <div class="stat">
+                <span class="label">Sill</span>
+                <span class="value">42.032</span>
+                <span class="sub">整體變異顯著放大</span>
+              </div>
+              <div class="stat">
+                <span class="label">Nugget</span>
+                <span class="value">23.140</span>
+                <span class="sub">局部異質性高</span>
+              </div>
+            </div>
+            <div class="card" style="margin-top: 18px;">
+              <h3>重點判讀</h3>
+              <p>事件 2 的 sill、range、nugget 都比事件 1 大很多，表示雨量在空間上更不均勻，局部差異也更強。雖然 spherical 仍是最佳模型，但整體配適穩定度明顯不如事件 1。</p>
+            </div>
+            <div class="card" style="margin-top: 18px;">
+              <h3>一句話結論</h3>
+              <p>這是一個「局部差異強、噪音高、模型不確定性也更高」的事件。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="參數總結">
+      <div class="frame">
+        <span class="eyebrow">Cross Event</span>
+        <h2>跨事件 Variogram 參數比較</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>參數</th>
+              <th>事件 1</th>
+              <th>事件 2</th>
+              <th>解讀</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sill</td>
+              <td>2.586</td>
+              <td>42.032</td>
+              <td>事件 2 的降雨強度對比大很多，整體半變異顯著提高。</td>
+            </tr>
+            <tr>
+              <td>Range</td>
+              <td>54,923.750 m</td>
+              <td>177,344.279 m</td>
+              <td>事件 2 顯示較大的空間影響尺度，但也反映測站較疏與配適不穩定。</td>
+            </tr>
+            <tr>
+              <td>Nugget</td>
+              <td>0.165</td>
+              <td>23.140</td>
+              <td>事件 2 的局部異質性與短距離噪音遠高於事件 1。</td>
+            </tr>
+            <tr>
+              <td>Best Model</td>
+              <td>Spherical</td>
+              <td>Spherical</td>
+              <td>兩事件都偏向 spherical，但事件 1 的擬合更穩。</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="two-col" style="margin-top: 20px;">
+          <div class="card">
+            <h3>如果只能留一組參數</h3>
+            <p>較安全的基準會是事件 1 的 spherical 參數，因為它來自測站較密、結果較穩定的案例。</p>
+          </div>
+          <div class="card">
+            <h3>風險</h3>
+            <p>若直接拿同一組參數套用到像事件 2 這種局部對流型事件，可能會把極端值過度平滑，低估熱區與不確定性。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="方法比較 1">
+      <div class="frame">
+        <span class="eyebrow">Interpolation</span>
+        <h2>事件 1：四種方法比較與 Kriging vs RF 差異</h2>
+        <div class="compare-grid">
+          <div class="figure-wrap">
+            <img src="outputs/figures/event_1_four_method_comparison.png" alt="Event 1 four methods">
+            <div class="caption">圖：Nearest Neighbor、IDW、Ordinary Kriging、Random Forest 四種內插結果。</div>
+          </div>
+          <div class="figure-wrap">
+            <img src="outputs/figures/event_1_kriging_vs_rf_difference.png" alt="Event 1 Kriging vs RF difference">
+            <div class="caption">圖：Kriging - RF。暖色代表 Kriging 較高，冷色代表 RF 較高。</div>
+          </div>
+        </div>
+        <div class="three-col" style="margin-top: 18px;">
+          <div class="card">
+            <h3>整體型態</h3>
+            <p>四種方法的主體雨區位置相近，表示測站密度高時，空間場的整體輪廓較穩定。</p>
+          </div>
+          <div class="card">
+            <h3>Kriging vs RF</h3>
+            <p>平均絕對差約 <strong>0.554 mm</strong>，最大差約 <strong>3.340 mm</strong>，兩模型差距相對小。</p>
+          </div>
+          <div class="card">
+            <h3>判讀</h3>
+            <p>事件 1 下，Kriging 與 RF 都能給出一致的空間分布，但 Kriging 還能額外提供可解釋的不確定性資訊。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="方法比較 2">
+      <div class="frame">
+        <span class="eyebrow">Interpolation</span>
+        <h2>事件 2：四種方法比較與 Kriging vs RF 差異</h2>
+        <div class="compare-grid">
+          <div class="figure-wrap">
+            <img src="outputs/figures/event_2_four_method_comparison.png" alt="Event 2 four methods">
+            <div class="caption">圖：事件 2 的四種內插結果，局部熱區與梯度變化較強。</div>
+          </div>
+          <div class="figure-wrap">
+            <img src="outputs/figures/event_2_kriging_vs_rf_difference.png" alt="Event 2 Kriging vs RF difference">
+            <div class="caption">圖：Kriging - RF 差異圖，局部區域差距顯著放大。</div>
+          </div>
+        </div>
+        <div class="three-col" style="margin-top: 18px;">
+          <div class="card">
+            <h3>整體型態</h3>
+            <p>四種方法對高雨量區的位置仍有共識，但熱區範圍與強度落差比事件 1 更明顯。</p>
+          </div>
+          <div class="card">
+            <h3>Kriging vs RF</h3>
+            <p>平均絕對差約 <strong>2.444 mm</strong>，最大差約 <strong>8.381 mm</strong>，代表模型選擇對結果更敏感。</p>
+          </div>
+          <div class="card">
+            <h3>判讀</h3>
+            <p>當降雨場異質性提高時，Kriging 與 RF 的假設差異會被放大，因此不能只看單一模型結果。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Sigma Map">
+      <div class="frame">
+        <span class="eyebrow">Uncertainty</span>
+        <h2>Sigma Map：Kriging 不確定性比較</h2>
+        <div class="compare-grid">
+          <div class="figure-wrap">
+            <img src="outputs/figures/event_1_sigma_map.png" alt="Event 1 sigma map">
+            <div class="caption">事件 1 Sigma Map</div>
+          </div>
+          <div class="figure-wrap">
+            <img src="outputs/figures/event_2_sigma_map.png" alt="Event 2 sigma map">
+            <div class="caption">事件 2 Sigma Map</div>
+          </div>
+        </div>
+        <div class="two-col" style="margin-top: 20px;">
+          <div class="card">
+            <h3>量化比較</h3>
+            <p><strong>事件 1：</strong>平均 sigma = 1.137 mm，最大 sigma = 1.697 mm</p>
+            <p><strong>事件 2：</strong>平均 sigma = 5.481 mm，最大 sigma = 6.336 mm</p>
+          </div>
+          <div class="card">
+            <h3>決策意義</h3>
+            <p>事件 1 的預測信心明顯較高；事件 2 在邊界區與站點較疏處的不確定性較大。若作為指揮調度依據，高 variance 區域應優先補充觀測或以保守策略配置資源。</p>
+          </div>
+        </div>
+        <div class="quote" style="margin-top: 18px;">
+          Random Forest 可以預測空間分布，但不會像 Kriging 一樣自然產生具空間意義的 variance，因此在「可解釋的不確定性」這一點上，Kriging 仍然更適合作為決策輔助工具。
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="結論">
+      <div class="frame">
+        <span class="eyebrow">Conclusion</span>
+        <h2>結論與交付成果</h2>
+        <div class="two-col">
+          <div class="card">
+            <h3>分析結論</h3>
+            <ul>
+              <li>兩個事件的最佳 variogram 都是 <strong>spherical</strong>，但穩定度差很多。</li>
+              <li>事件 1 測站較密、nugget 較小、Sigma Map 較低，Kriging 預測信心最高。</li>
+              <li>事件 2 的 sill、range、nugget 都大幅上升，代表雨量分布更破碎、更依賴模型假設。</li>
+              <li>當事件較不均勻時，Kriging 與 RF 的差異會明顯放大，建議兩者並用。</li>
+            </ul>
+          </div>
+          <div class="card links">
+            <h3>目前已完成檔案</h3>
+            <p><a href="Week6_Shootout.ipynb">Week6_Shootout.ipynb</a></p>
+            <p><a href="outputs/figures/event_1_variogram_comparison.png">事件 1 Variogram 圖</a></p>
+            <p><a href="outputs/figures/event_2_variogram_comparison.png">事件 2 Variogram 圖</a></p>
+            <p><a href="outputs/kriging_rainfall.tif">kriging_rainfall.tif</a></p>
+            <p><a href="outputs/kriging_variance.tif">kriging_variance.tif</a></p>
+            <p><a href="outputs/rf_rainfall.tif">rf_rainfall.tif</a></p>
+          </div>
+        </div>
+        <div class="card" style="margin-top: 20px;">
+          <h3>簡報使用說明</h3>
+          <p>使用鍵盤左右方向鍵、空白鍵，或下方按鈕切換投影片。這份 HTML 會直接讀取同資料夾下的 `outputs/figures` 圖檔，因此請保持資料夾結構不變。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="nav" aria-label="投影片控制">
+    <button type="button" id="prevBtn">上一頁</button>
+    <div class="meta" id="metaText">1 / 9</div>
+    <button type="button" id="nextBtn">下一頁</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const metaText = document.getElementById('metaText');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let current = 0;
+
+    function renderSlide(index) {
+      current = Math.max(0, Math.min(index, slides.length - 1));
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === current);
+      });
+      metaText.textContent = `${current + 1} / ${slides.length} · ${slides[current].dataset.title}`;
+    }
+
+    prevBtn.addEventListener('click', () => renderSlide(current - 1));
+    nextBtn.addEventListener('click', () => renderSlide(current + 1));
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
+        event.preventDefault();
+        renderSlide(current + 1);
+      }
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+        event.preventDefault();
+        renderSlide(current - 1);
+      }
+      if (event.key === 'Home') {
+        renderSlide(0);
+      }
+      if (event.key === 'End') {
+        renderSlide(slides.length - 1);
+      }
+    });
+
+    renderSlide(0);
+  </script>
+</body>
+</html>
